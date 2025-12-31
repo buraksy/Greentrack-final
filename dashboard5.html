@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenTrack Pro | Elite Sustainability CRM & AI</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #05070a;
+            --surface: #0f172a;
+            --surface-light: #1e293b;
+            --accent-green: #22c55e;
+            --accent-teal: #06b6d4;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glow-green: 0 0 20px rgba(34, 197, 94, 0.2);
+            --neon-border: 1px solid rgba(6, 182, 212, 0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* Dashboard Layout */
+        .app-container {
+            display: grid;
+            grid-template-columns: 80px 1fr;
+            min-height: 100vh;
+        }
+
+        aside {
+            background: var(--surface);
+            border-right: 1px solid rgba(255,255,255,0.05);
+            display: flex; flex-direction: column; align-items: center; padding: 2rem 0; gap: 2rem;
+        }
+
+        .logo {
+            width: 45px; height: 45px;
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-teal));
+            border-radius: 14px; box-shadow: var(--glow-green);
+        }
+
+        main { padding: 2rem; max-width: 1600px; margin: 0 auto; width: 100%; }
+
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3rem; }
+
+        .header-title h1 {
+            font-size: 1.8rem; font-weight: 800; letter-spacing: -1px;
+            background: linear-gradient(to right, #fff, var(--accent-teal));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .filters { display: flex; gap: 0.5rem; background: var(--surface); padding: 0.4rem; border-radius: 12px; border: var(--neon-border); }
+
+        .filter-btn {
+            background: transparent; border: none; color: var(--text-muted);
+            padding: 0.6rem 1.4rem; cursor: pointer; border-radius: 8px; font-weight: 600; transition: 0.3s;
+        }
+
+        .filter-btn.active { background: var(--surface-light); color: var(--accent-green); box-shadow: var(--glow-green); }
+
+        /* KPI Cards */
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 3rem; }
+
+        .kpi-card {
+            background: var(--surface); border: var(--neon-border); border-radius: 20px; padding: 1.8rem;
+            display: flex; justify-content: space-between; align-items: flex-end; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer; position: relative; overflow: hidden;
+        }
+
+        .kpi-card:hover { transform: translateY(-8px); border-color: var(--accent-green); background: #131c31; }
+
+        .kpi-card .value { font-size: 3.2rem; font-weight: 800; color: #fff; letter-spacing: -2px; }
+
+        .trend-indicator { font-weight: 700; font-size: 0.9rem; margin-bottom: 0.5rem; text-align: right; }
+        .trend-up { color: var(--accent-green); }
+
+        /* Chart Section */
+        .dashboard-row { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 3rem; }
+
+        .chart-container {
+            background: var(--surface); border: var(--neon-border); border-radius: 24px; padding: 2rem;
+        }
+
+        .chart-side-stats {
+            display: flex; flex-direction: column; gap: 2rem; padding-left: 2rem; border-left: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .stat-val { font-size: 2rem; font-weight: 800; color: var(--accent-teal); }
+
+        /* CRM Table */
+        .crm-row-card {
+            background: var(--surface); border: var(--neon-border); border-radius: 16px;
+            padding: 1.2rem 2rem; display: grid; grid-template-columns: 2fr 1.5fr 1fr 1fr 120px;
+            align-items: center; margin-bottom: 12px; transition: 0.2s;
+        }
+        .crm-row-card:hover { background: var(--surface-light); }
+
+        /* --- MODERN AI CHATBOT UI --- */
+        #ai-chat-container {
+            position: fixed; bottom: 30px; right: 30px; z-index: 1000;
+            display: flex; flex-direction: column; align-items: flex-end;
+        }
+
+        .ai-chat-window {
+            width: 400px; height: 600px; background: var(--surface);
+            border: 1px solid var(--accent-teal); border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            display: none; flex-direction: column; overflow: hidden;
+            margin-bottom: 20px; backdrop-filter: blur(20px);
+        }
+
+        .chat-header {
+            background: linear-gradient(to right, var(--surface-light), var(--surface));
+            padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex; align-items: center; gap: 12px;
+        }
+
+        .chat-messages {
+            flex: 1; overflow-y: auto; padding: 1.5rem;
+            display: flex; flex-direction: column; gap: 1rem;
+        }
+
+        .msg { max-width: 85%; padding: 1rem; border-radius: 16px; font-size: 0.9rem; line-height: 1.4; }
+        .msg-ai { background: var(--surface-light); color: var(--text-main); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid rgba(255,255,255,0.05); }
+        .msg-user { background: var(--accent-teal); color: var(--bg-dark); font-weight: 600; align-self: flex-end; border-bottom-right-radius: 4px; }
+
+        .chat-input-area {
+            padding: 1.5rem; background: var(--bg-dark); display: flex; gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1; background: var(--surface-light); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px; padding: 0.8rem 1rem; color: #fff; outline: none;
+        }
+
+        .chat-send {
+            background: var(--accent-green); border: none; width: 45px; border-radius: 12px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+
+        .ai-fab {
+            width: 70px; height: 70px; background: linear-gradient(135deg, var(--accent-green), var(--accent-teal));
+            border-radius: 50%; display: flex; justify-content: center; align-items: center;
+            cursor: pointer; box-shadow: 0 10px 30px rgba(6, 182, 212, 0.4);
+            transition: 0.3s; animation: pulse 2s infinite; border: none;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(6, 182, 212, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0); }
+        }
+
+        /* Typing Effect */
+        .typing { display: flex; gap: 4px; padding: 10px; }
+        .dot { width: 6px; height: 6px; background: var(--text-muted); border-radius: 50%; animation: blink 1.4s infinite; }
+        .dot:nth-child(2) { animation-delay: 0.2s; }
+        .dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes blink { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <aside>
+        <div class="logo"></div>
+        <div style="color: var(--text-muted); font-size: 1.5rem; display: flex; flex-direction: column; gap: 2rem;">
+            <span>📊</span><span>🏢</span><span>🌱</span><span>⚙️</span>
+        </div>
+    </aside>
+
+    <main>
+        <header>
+            <div class="header-title">
+                <p style="color: var(--accent-green); font-weight: 600; font-size: 0.8rem; text-transform: uppercase;">Zekâ Destekli Veri Analizi</p>
+                <h1>GreenTrack Intelligence</h1>
+            </div>
+            <div class="filters">
+                <button class="filter-btn" onclick="updateTimeFilter('Haftalık', this)">Haftalık</button>
+                <button class="filter-btn active" onclick="updateTimeFilter('Aylık', this)">Aylık</button>
+                <button class="filter-btn" onclick="updateTimeFilter('Yıllık', this)">Yıllık</button>
+            </div>
+        </header>
+
+        <!-- KPI Grid -->
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <div class="left">
+                    <span style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase;">Toplam Atık</span>
+                    <div class="value counter" data-target="12840">0</div>
+                </div>
+                <div class="right">
+                    <div class="trend-indicator trend-up">▲ %12</div>
+                    <div style="font-size: 0.7rem; color: var(--text-muted)">kg / Ay</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="left">
+                    <span style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase;">CO2 Tasarrufu</span>
+                    <div class="value counter" data-target="852">0</div>
+                </div>
+                <div class="right">
+                    <div class="trend-indicator trend-up">▲ %8</div>
+                    <div style="font-size: 0.7rem; color: var(--text-muted)">Ton / Yıl</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="left">
+                    <span style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase;">Aktif Kurumlar</span>
+                    <div class="value counter" data-target="142">0</div>
+                </div>
+                <div class="right">
+                    <div class="trend-indicator trend-up">▲ 6 Yeni</div>
+                    <div style="font-size: 0.7rem; color: var(--text-muted)">Kurumsal Üye</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="dashboard-row">
+            <div class="chart-container">
+                <h3 style="margin-bottom: 2rem;">Performans Trendi</h3>
+                <div style="display: flex; height: 350px;">
+                    <div style="flex: 1;"><canvas id="mainChart"></canvas></div>
+                    <div class="chart-side-stats">
+                        <div class="side-stat-item">
+                            <p style="color: var(--text-muted); font-size: 0.8rem;">Günlük Ort.</p>
+                            <div class="stat-val">428kg</div>
+                        </div>
+                        <div class="side-stat-item">
+                            <p style="color: var(--text-muted); font-size: 0.8rem;">Verimlilik</p>
+                            <div class="stat-val">%94</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="chart-container">
+                <h3 style="margin-bottom: 2rem;">Atık Türleri</h3>
+                <canvas id="doughnutChart"></canvas>
+            </div>
+        </div>
+
+        <section class="crm-section">
+            <h2 style="margin-bottom: 1.5rem; font-size: 1.1rem; color: var(--text-muted);">En Yüksek Performanslı Kurumlar</h2>
+            <div id="crmList"></div>
+        </section>
+    </main>
+</div>
+
+<!-- AI CHATBOT INTERFACE -->
+<div id="ai-chat-container">
+    <div class="ai-chat-window" id="chatWindow">
+        <div class="chat-header">
+            <div class="logo" style="width: 30px; height: 30px;"></div>
+            <div>
+                <div style="font-weight: 700; font-size: 0.9rem;">GreenTrack AI</div>
+                <div style="font-size: 0.7rem; color: var(--accent-green);">● Çevrimiçi - Analiz Hazır</div>
+            </div>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="msg msg-ai">Merhaba! Ben GreenTrack AI. Verilerinizde plastik atık oranının bu ay %15 düştüğünü fark ettim. Size nasıl yardımcı olabilirim?</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" class="chat-input" id="userInput" placeholder="Soru sorun (ör: Rapor hazırla)..." onkeypress="handleKeyPress(event)">
+            <button class="chat-send" onclick="sendMessage()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.5"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            </button>
+        </div>
+    </div>
+    <button class="ai-fab" onclick="toggleChat()">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+    </button>
+</div>
+
+<script>
+    // --- Chart & Data Logic ---
+    let mainChart;
+    const institutions = [
+        { name: "İstanbul Büyükşehir Bld.", metric: "4,250 kg", color: '#22c55e' },
+        { name: "Koç Holding A.Ş.", metric: "3,120 kg", color: '#06b6d4' },
+        { name: "Arçelik Global", metric: "2,840 kg", color: '#22c55e' }
+    ];
+
+    function initDashboard() {
+        const ctxMain = document.getElementById('mainChart').getContext('2d');
+        mainChart = new Chart(ctxMain, {
+            type: 'line',
+            data: {
+                labels: ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'],
+                datasets: [{
+                    data: [400, 550, 480, 720, 610, 890, 820],
+                    borderColor: '#22c55e', borderWidth: 4, tension: 0.4, fill: true,
+                    backgroundColor: 'rgba(34, 197, 94, 0.1)', pointRadius: 0
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+
+        const ctxDoughnut = document.getElementById('doughnutChart').getContext('2d');
+        new Chart(ctxDoughnut, {
+            type: 'doughnut',
+            data: {
+                labels: ['Plastik', 'Kağıt', 'Cam'],
+                datasets: [{ data: [45, 35, 20], backgroundColor: ['#22c55e', '#06b6d4', '#3b82f6'], borderWidth: 0 }]
+            },
+            options: { cutout: '80%', plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8' } } } }
+        });
+
+        renderCRM();
+        animateCounters();
+    }
+
+    function renderCRM() {
+        document.getElementById('crmList').innerHTML = institutions.map(inst => `
+            <div class="crm-row-card">
+                <div style="font-weight: 700;">${inst.name}</div>
+                <div style="color: var(--accent-green); font-family: monospace; font-weight: 800;">${inst.metric}</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Sürdürülebilirlik: %92</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Karbon: -2.4t</div>
+                <button style="background: var(--surface-light); border: none; color: #fff; padding: 0.5rem; border-radius: 8px; cursor: pointer;">Detay</button>
+            </div>
+        `).join('');
+    }
+
+    function animateCounters() {
+        document.querySelectorAll('.counter').forEach(c => {
+            const target = +c.dataset.target;
+            let current = 0;
+            const step = target / 50;
+            const timer = setInterval(() => {
+                current += step;
+                if (current >= target) { c.innerText = target.toLocaleString(); clearInterval(timer); }
+                else { c.innerText = Math.floor(current).toLocaleString(); }
+            }, 20);
+        });
+    }
+
+    // --- AI CHATBOT LOGIC ---
+    function toggleChat() {
+        const win = document.getElementById('chatWindow');
+        win.style.display = (win.style.display === 'flex') ? 'none' : 'flex';
+    }
+
+    function handleKeyPress(e) { if (e.key === 'Enter') sendMessage(); }
+
+    function sendMessage() {
+        const input = document.getElementById('userInput');
+        const container = document.getElementById('chatMessages');
+        if (!input.value.trim()) return;
+
+        // User Message
+        const userMsg = document.createElement('div');
+        userMsg.className = 'msg msg-user';
+        userMsg.innerText = input.value;
+        container.appendChild(userMsg);
+
+        const val = input.value.toLowerCase();
+        input.value = '';
+        container.scrollTop = container.scrollHeight;
+
+        // AI Thinking
+        const typing = document.createElement('div');
+        typing.className = 'msg msg-ai typing';
+        typing.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+        container.appendChild(typing);
+
+        setTimeout(() => {
+            container.removeChild(typing);
+            const aiMsg = document.createElement('div');
+            aiMsg.className = 'msg msg-ai';
+            
+            // Mock AI Logic
+            if (val.includes('rapor')) {
+                aiMsg.innerText = "Şu anki verilere dayanarak Aylık Performans Raporu'nu hazırladım. Toplam 12.840 kg atık toplandı. PDF olarak indirmek ister misiniz?";
+            } else if (val.includes('plastik')) {
+                aiMsg.innerText = "Plastik atıklar toplam atığın %45'ini oluşturuyor. En büyük girdi İBB üzerinden geliyor. Bu alanda %5 iyileşme fırsatı var.";
+            } else if (val.includes('teşekkür') || val.includes('selam')) {
+                aiMsg.innerText = "Size yardımcı olmak için buradayım! Başka bir analiz yapmamı ister misiniz?";
+            } else {
+                aiMsg.innerText = "Bunu anladım. Veri tabanında bu konuyla ilgili 142 kurumun verilerini tarayabilirim. Detaylandırmamı ister misiniz?";
+            }
+            
+            container.appendChild(aiMsg);
+            container.scrollTop = container.scrollHeight;
+        }, 1500);
+    }
+
+    function updateTimeFilter(label, btn) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        mainChart.data.datasets[0].data = mainChart.data.datasets[0].data.map(() => Math.floor(Math.random() * 900) + 100);
+        mainChart.update();
+        animateCounters();
+    }
+
+    window.onload = initDashboard;
+</script>
+
+</body>
+</html>

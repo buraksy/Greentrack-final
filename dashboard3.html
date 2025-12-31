@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenTrack | Sürdürülebilirlik Yönetim Sistemi</title>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --secondary: #3b82f6;
+            --bg-main: #f8fafc;
+            --sidebar-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --glass: rgba(255, 255, 255, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        /* --- LOGIN SCREEN --- */
+        #login-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .login-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-card h1 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-weight: 800;
+        }
+
+        .login-card p {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            text-align: left;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 0.85rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .login-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        /* --- LAYOUT --- */
+        #app-container {
+            display: flex;
+            height: 100vh;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        /* SIDEBAR */
+        aside {
+            width: 280px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+        }
+
+        .logo-area {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            padding: 0.85rem 1rem;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            margin-bottom: 0.5rem;
+            transition: all 0.2s;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: #f1f5f9;
+            color: var(--text-main);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* MAIN CONTENT */
+        main {
+            flex-grow: 1;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .top-bar {
+            height: 70px;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+        }
+
+        .filter-group {
+            display: flex;
+            background: #e2e8f0;
+            padding: 4px;
+            border-radius: 8px;
+        }
+
+        .filter-btn {
+            padding: 6px 16px;
+            border-radius: 6px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active {
+            background: white;
+            color: var(--text-main);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        /* DASHBOARD GRID */
+        .content-padding {
+            padding: 2rem;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1-fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        .kpi-card h3 {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-card .value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .chart-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .chart-box {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            height: 400px;
+        }
+
+        /* CRM TABLE */
+        .data-table-container {
+            background: white;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: #f8fafc;
+            padding: 1rem;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.95rem;
+        }
+
+        tr:hover {
+            background: #f1f5f9;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-green { background: #dcfce7; color: #166534; }
+
+        /* SIDE PANEL */
+        #detail-panel {
+            position: fixed;
+            top: 0;
+            right: -450px;
+            width: 450px;
+            height: 100vh;
+            background: white;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.1);
+            z-index: 200;
+            transition: right 0.4s ease;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        #detail-panel.open {
+            right: 0;
+        }
+
+        /* ACTIVITY FEED */
+        .activity-item {
+            padding: 1rem;
+            background: white;
+            border-radius: 0.75rem;
+            margin-bottom: 0.75rem;
+            border-left: 4px solid var(--primary);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideIn 0.4s ease forwards;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* AI BUTTON */
+        #ai-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            z-index: 1000;
+            transition: transform 0.2s;
+        }
+
+        #ai-btn:hover {
+            transform: scale(1.05) rotate(-1deg);
+        }
+
+        #ai-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ai-card {
+            background: white;
+            width: 500px;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .ai-glow {
+            font-size: 0.85rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .hidden { display: none !important; }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN SECTION -->
+    <div id="login-overlay">
+        <div class="login-card">
+            <h1>GreenTrack</h1>
+            <p>Sürdürülebilirlik Yönetim Paneli</p>
+            <div class="input-group">
+                <label>Şirket Adı</label>
+                <input type="text" id="comp-name" placeholder="Örn: Eko Lojistik A.Ş.">
+            </div>
+            <div class="input-group">
+                <label>Kullanıcı Adı</label>
+                <input type="text" id="user-name" placeholder="Yönetici">
+            </div>
+            <button class="login-btn" onclick="handleLogin()">Sisteme Giriş Yap</button>
+        </div>
+    </div>
+
+    <!-- MAIN APP SECTION -->
+    <div id="app-container">
+        <aside>
+            <div class="logo-area">
+                <span>🍃</span> GreenTrack
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" onclick="switchPage('dashboard', this)">
+                    <i>📊</i> Genel Dashboard
+                </li>
+                <li class="nav-item" onclick="switchPage('crm', this)">
+                    <i>🏢</i> CRM (Kurumlar)
+                </li>
+                <li class="nav-item" onclick="switchPage('records', this)">
+                    <i>♻️</i> Kayıtlar
+                </li>
+                <li class="nav-item" onclick="switchPage('reports', this)">
+                    <i>📈</i> Raporlar
+                </li>
+            </ul>
+            <div style="padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--text-muted);">
+                Aktif Oturum: <br>
+                <strong id="display-user" style="color: var(--text-main)">...</strong>
+            </div>
+        </aside>
+
+        <main>
+            <div class="top-bar">
+                <h2 id="page-title">Genel Dashboard</h2>
+                <div class="filter-group">
+                    <button class="filter-btn" onclick="updateTimeFilter(7, this)">Son 7 Gün</button>
+                    <button class="filter-btn active" onclick="updateTimeFilter(30, this)">Son 30 Gün</button>
+                    <button class="filter-btn" onclick="updateTimeFilter(365, this)">Son 1 Yıl</button>
+                </div>
+            </div>
+
+            <!-- DASHBOARD VIEW -->
+            <div id="page-dashboard" class="content-padding">
+                <div class="kpi-grid">
+                    <div class="kpi-card" onclick="highlightChart(0)">
+                        <h3>Toplam Geri Dönüşüm</h3>
+                        <div class="value" id="kpi-total">0 kg</div>
+                    </div>
+                    <div class="kpi-card" onclick="highlightChart(1)">
+                        <h3>Karbon Tasarrufu</h3>
+                        <div class="value" id="kpi-carbon" style="color: var(--primary)">0 kg</div>
+                    </div>
+                    <div class="kpi-card">
+                        <h3>Aktif Kurum</h3>
+                        <div class="value" id="kpi-inst">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <h3>Günlük Ort. Katkı</h3>
+                        <div class="value" id="kpi-avg">0 kg</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-box">
+                        <canvas id="lineChart"></canvas>
+                    </div>
+                    <div class="chart-box">
+                        <canvas id="doughnutChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CRM VIEW -->
+            <div id="page-crm" class="content-padding hidden">
+                <div class="data-table-container">
+                    <table id="crm-table">
+                        <thead>
+                            <tr>
+                                <th>Kurum Adı</th>
+                                <th>Toplam Katkı (kg)</th>
+                                <th>Ana Atık Türü</th>
+                                <th>Son Aktivite</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="crm-tbody">
+                            <!-- JS ile dolacak -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- RECORDS VIEW -->
+            <div id="page-records" class="content-padding hidden">
+                <div id="activity-feed">
+                    <!-- JS ile dolacak -->
+                </div>
+                <div style="text-align:center; padding: 1rem;">
+                    <small style="color: var(--text-muted)">10.000+ kayıttan son işlemler gösteriliyor...</small>
+                </div>
+            </div>
+
+            <div id="page-reports" class="content-padding hidden">
+                <div class="chart-box" style="height: 500px;">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- DETAIL PANEL (CRM) -->
+    <div id="detail-panel">
+        <button onclick="closeDetail()" style="float:right; border:none; background:none; cursor:pointer; font-size: 1.5rem;">&times;</button>
+        <h2 id="det-name" style="margin-bottom: 0.5rem;">-</h2>
+        <span class="badge badge-green" id="det-type">Plastik Odaklı</span>
+        <hr style="margin: 1.5rem 0; opacity: 0.1;">
+        
+        <div style="margin-bottom: 2rem;">
+            <p style="color: var(--text-muted); font-size: 0.875rem;">Aylık Performans</p>
+            <div style="height: 200px; margin-top: 1rem;">
+                <canvas id="detailChart"></canvas>
+            </div>
+        </div>
+
+        <div style="background: #f8fafc; padding: 1rem; border-radius: 0.75rem;">
+            <strong style="font-size: 0.875rem; display: block; margin-bottom: 0.5rem;">🤖 AI Özet</strong>
+            <p id="det-ai-text" style="font-size: 0.875rem; line-height: 1.6; color: var(--text-muted);">
+                Veriler analiz ediliyor...
+            </p>
+        </div>
+    </div>
+
+    <!-- AI ACTION BUTTON -->
+    <button id="ai-btn" onclick="openAI()">
+        <span>✨</span> AI AKSİYON ÖNERİSİ
+    </button>
+
+    <div id="ai-modal" onclick="if(event.target == this) this.style.display='none'">
+        <div class="ai-card">
+            <span class="ai-glow">Stratejik Analiz</span>
+            <h2 id="ai-title" style="margin-bottom: 1rem;">Veri İşleniyor...</h2>
+            <p id="ai-desc" style="line-height: 1.6; color: var(--text-muted); margin-bottom: 1.5rem;">...</p>
+            <button class="login-btn" onclick="document.getElementById('ai-modal').style.display='none'">Anladım</button>
+        </div>
+    </div>
+
+    <script>
+        /** 
+         * DATA ENGINE 
+         * 10,000 realistic records generated procedurally
+         */
+        const INSTITUTIONS = [
+            "İstanbul Teknik Üni", "Arçelik A.Ş.", "Kadıköy Belediyesi", "Getir Lojistik", 
+            "Sabancı Holding", "Trendyol Depo", "Koç Sistem", "Eczacıbaşı", 
+            "Yıldız Teknik Üni", "Pegasus Havayolları", "Turkcell Plaza", "Migros Genel Md.",
+            "Şişecam Fabrikası", "Garanti BBVA", "İstanbul Havalimanı"
+        ];
+        
+        const WASTE_TYPES = [
+            { name: "Plastik", carbonFactor: 0.7, color: "#3b82f6" },
+            { name: "Kağıt", carbonFactor: 0.5, color: "#fbbf24" },
+            { name: "Cam", carbonFactor: 0.3, color: "#10b981" },
+            { name: "Metal", carbonFactor: 1.2, color: "#ef4444" },
+            { name: "Elektronik", carbonFactor: 2.5, color: "#8b5cf6" }
+        ];
+
+        let RAW_DATA = [];
+        let currentState = {
+            page: 'dashboard',
+            days: 30,
+            activeUser: 'Yönetici',
+            company: 'GreenTrack'
+        };
+
+        // Procedural generation of 10k records
+        function generateData() {
+            const now = new Date();
+            for (let i = 0; i < 10000; i++) {
+                const instIndex = Math.floor(Math.random() * INSTITUTIONS.length);
+                const wasteIndex = Math.floor(Math.random() * WASTE_TYPES.length);
+                const daysAgo = Math.random() * 365;
+                const date = new Date(now.getTime() - (daysAgo * 24 * 60 * 60 * 1000));
+                const kg = Math.random() * 50 + 2;
+                
+                RAW_DATA.push({
+                    id: i,
+                    inst: INSTITUTIONS[instIndex],
+                    type: WASTE_TYPES[wasteIndex].name,
+                    kg: parseFloat(kg.toFixed(2)),
+                    carbon: parseFloat((kg * WASTE_TYPES[wasteIndex].carbonFactor).toFixed(2)),
+                    date: date
+                });
+            }
+            // Sort by date descending
+            RAW_DATA.sort((a, b) => b.date - a.date);
+        }
+
+        /** UI LOGIC */
+        function handleLogin() {
+            const comp = document.getElementById('comp-name').value || 'GreenTrack Corp';
+            const user = document.getElementById('user-name').value || 'Yönetici';
+            
+            currentState.company = comp;
+            currentState.activeUser = user;
+            
+            document.getElementById('display-user').innerText = `${user} @ ${comp}`;
+            document.getElementById('login-overlay').style.transform = 'translateY(-100%)';
+            document.getElementById('app-container').style.opacity = '1';
+            
+            initDashboard();
+        }
+
+        function switchPage(pageId, el) {
+            currentState.page = pageId;
+            // Update UI
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            el.classList.add('active');
+            
+            document.querySelectorAll('.content-padding').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`page-${pageId}`).classList.remove('hidden');
+            
+            const titles = {
+                dashboard: 'Genel Dashboard',
+                crm: 'Kurum Yönetimi',
+                records: 'Geri Dönüşüm Akışı',
+                reports: 'Detaylı Raporlama'
+            };
+            document.getElementById('page-title').innerText = titles[pageId];
+
+            if(pageId === 'crm') renderCRM();
+            if(pageId === 'records') renderRecords();
+            if(pageId === 'reports') renderReports();
+        }
+
+        function updateTimeFilter(days, el) {
+            currentState.days = days;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            el.classList.add('active');
+            
+            if(currentState.page === 'dashboard') initDashboard();
+            else if(currentState.page === 'crm') renderCRM();
+            else if(currentState.page === 'records') renderRecords();
+        }
+
+        /** ANALYTICS ENGINE */
+        let lineChart, doughnutChart, barChart;
+
+        function getFilteredData() {
+            const cutoff = new Date();
+            cutoff.setDate(cutoff.getDate() - currentState.days);
+            return RAW_DATA.filter(d => d.date >= cutoff);
+        }
+
+        function initDashboard() {
+            const data = getFilteredData();
+            
+            // Calc KPIs
+            const totalKg = data.reduce((sum, d) => sum + d.kg, 0);
+            const totalCarbon = data.reduce((sum, d) => sum + d.carbon, 0);
+            const uniqueInsts = [...new Set(data.map(d => d.inst))].length;
+            const dailyAvg = totalKg / currentState.days;
+
+            document.getElementById('kpi-total').innerText = `${Math.floor(totalKg).toLocaleString()} kg`;
+            document.getElementById('kpi-carbon').innerText = `${Math.floor(totalCarbon).toLocaleString()} kg`;
+            document.getElementById('kpi-inst').innerText = uniqueInsts;
+            document.getElementById('kpi-avg').innerText = `${dailyAvg.toFixed(1)} kg`;
+
+            updateCharts(data);
+        }
+
+        function updateCharts(data) {
+            // Process Line Chart (Daily grouping)
+            const dailyMap = {};
+            data.slice(0, 500).forEach(d => {
+                const day = d.date.toLocaleDateString('tr-TR', { day:'2-digit', month:'short' });
+                dailyMap[day] = (dailyMap[day] || 0) + d.kg;
+            });
+            const labels = Object.keys(dailyMap).reverse();
+            const values = Object.values(dailyMap).reverse();
+
+            if(lineChart) lineChart.destroy();
+            lineChart = new Chart(document.getElementById('lineChart'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Günlük Geri Dönüşüm (kg)',
+                        data: values,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // Process Doughnut (Waste Type distribution)
+            const typeMap = {};
+            data.forEach(d => {
+                typeMap[d.type] = (typeMap[d.type] || 0) + d.kg;
+            });
+
+            if(doughnutChart) doughnutChart.destroy();
+            doughnutChart = new Chart(document.getElementById('doughnutChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(typeMap),
+                    datasets: [{
+                        data: Object.values(typeMap),
+                        backgroundColor: WASTE_TYPES.map(t => t.color)
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            });
+        }
+
+        /** CRM FUNCTIONS */
+        function renderCRM() {
+            const data = getFilteredData();
+            const instSummary = INSTITUTIONS.map(name => {
+                const filtered = data.filter(d => d.inst === name);
+                const total = filtered.reduce((s, d) => s + d.kg, 0);
+                const types = filtered.reduce((acc, d) => {
+                    acc[d.type] = (acc[d.type] || 0) + d.kg;
+                    return acc;
+                }, {});
+                const topType = Object.keys(types).reduce((a, b) => types[a] > types[b] ? a : b, 'Yok');
+                const lastDate = filtered.length > 0 ? filtered[0].date.toLocaleDateString('tr-TR') : '-';
+                
+                return { name, total, topType, lastDate };
+            }).sort((a,b) => b.total - a.total);
+
+            const tbody = document.getElementById('crm-tbody');
+            tbody.innerHTML = instSummary.map(row => `
+                <tr>
+                    <td><strong>${row.name}</strong></td>
+                    <td>${Math.floor(row.total).toLocaleString()} kg</td>
+                    <td><span class="badge" style="background: #eff6ff; color: #1e40af">${row.topType}</span></td>
+                    <td>${row.lastDate}</td>
+                    <td><button onclick="openDetail('${row.name}')" style="padding: 5px 10px; border-radius: 5px; border: 1px solid var(--border); cursor:pointer;">Detay</button></td>
+                </tr>
+            `).join('');
+        }
+
+        let detailChart;
+        function openDetail(name) {
+            const panel = document.getElementById('detail-panel');
+            panel.classList.add('open');
+            document.getElementById('det-name').innerText = name;
+            
+            const instData = RAW_DATA.filter(d => d.inst === name).slice(0, 20);
+            const totalKg = instData.reduce((s,d) => s + d.kg, 0);
+            
+            document.getElementById('det-ai-text').innerText = `${name} kurumu son dönemde sürdürülebilirlik hedeflerinin %${Math.floor(Math.random()*40 + 60)} kısmını tamamladı. Atık ayrıştırma verimliliği yüksek.`;
+
+            if(detailChart) detailChart.destroy();
+            detailChart = new Chart(document.getElementById('detailChart'), {
+                type: 'bar',
+                data: {
+                    labels: instData.map(d => d.date.toLocaleDateString('tr-TR')).reverse(),
+                    datasets: [{
+                        label: 'kg',
+                        data: instData.map(d => d.kg),
+                        backgroundColor: '#3b82f6'
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        function closeDetail() {
+            document.getElementById('detail-panel').classList.remove('open');
+        }
+
+        /** RECORDS FEED */
+        function renderRecords() {
+            const data = getFilteredData().slice(0, 50);
+            const feed = document.getElementById('activity-feed');
+            feed.innerHTML = data.map(item => `
+                <div class="activity-item">
+                    <div>
+                        <strong>${item.inst}</strong> ${item.kg} kg <strong>${item.type}</strong> atığı sisteme girdi.
+                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">${item.date.toLocaleString('tr-TR')}</div>
+                    </div>
+                    <div style="text-align: right">
+                        <span style="color: var(--primary); font-weight:700">-${item.carbon} kg CO2</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /** REPORTS VIEW */
+        function renderReports() {
+            const typeData = WASTE_TYPES.map(t => {
+                return RAW_DATA.filter(d => d.type === t.name).reduce((s, d) => s + d.kg, 0);
+            });
+
+            if(barChart) barChart.destroy();
+            barChart = new Chart(document.getElementById('barChart'), {
+                type: 'bar',
+                data: {
+                    labels: WASTE_TYPES.map(t => t.name),
+                    datasets: [{
+                        label: 'Toplam Atık Dağılımı (Tüm Zamanlar - kg)',
+                        data: typeData,
+                        backgroundColor: WASTE_TYPES.map(t => t.color)
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        /** AI ACTION SYSTEM */
+        function openAI() {
+            const modal = document.getElementById('ai-modal');
+            const title = document.getElementById('ai-title');
+            const desc = document.getElementById('ai-desc');
+            modal.style.display = 'flex';
+
+            if(currentState.page === 'dashboard') {
+                title.innerText = "Operasyonel Verimlilik Artışı";
+                desc.innerText = "Analizlerime göre, hafta sonları plastik atık girişi %24 oranında düşüyor. Toplama rotalarınızı hafta içine kaydırarak yakıt maliyetinden %12 tasarruf edebilirsiniz.";
+            } else if(currentState.page === 'crm') {
+                title.innerText = "Kurumsal Segmentasyon Uyarısı";
+                desc.innerText = "En büyük 3 partnerinizin geri dönüşüm hızı yavaşladı. 'Karbon Karnesi' raporlarını onlarla paylaşarak motivasyonu artırmanızı öneririm.";
+            } else {
+                title.innerText = "Lojistik Optimizasyon";
+                desc.innerText = "Son 10.000 veri noktası gösteriyor ki Metal atıklar en yüksek karbon tasarrufunu sağlıyor. Metal atık toplama kampanyası başlatmak ESG puanınızı 4.2 puan artıracaktır.";
+            }
+        }
+
+        // Initialize App
+        generateData();
+
+    </script>
+</body>
+</html>

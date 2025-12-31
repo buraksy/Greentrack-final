@@ -1,0 +1,48 @@
+═══════════════════════════════════════════════════════════════
+  🚀 GREENTRACK PRO - HIZLI BAŞLATMA
+═══════════════════════════════════════════════════════════════
+
+📍 BACKEND KLASÖRÜNDEYSENİZ (backend/):
+───────────────────────────────────────────────────────────────
+  python run.py
+
+  VEYA
+
+  ./start.sh
+
+
+📍 ANA KLASÖRDEYSENİZ:
+───────────────────────────────────────────────────────────────
+  python run_backend.py
+
+  VEYA
+
+  ./start_backend.sh
+
+
+⚠️  İLK ÇALIŞTIRMADA MUTLAKA:
+───────────────────────────────────────────────────────────────
+  cd backend
+  source venv/bin/activate
+  python reset_db.py  # Şirket isimlerini gerçek isimlere çevirir
+  python run.py
+
+
+✅ BAŞARILI OLDU MU KONTROL ET:
+───────────────────────────────────────────────────────────────
+  Tarayıcıda aç: http://localhost:8000/docs
+  API dokümantasyonu görünmeli!
+
+
+🎨 FRONTEND İÇİN (Yeni Terminal):
+───────────────────────────────────────────────────────────────
+  npm install  # İlk kez ise
+  npm run dev
+
+  Tarayıcıda: http://localhost:3000
+
+
+
+
+
+

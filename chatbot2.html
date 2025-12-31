@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="tr" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenTrack OS | AI Driven Eco-Management</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Markdown Parser for AI responses -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Manrope', 'sans-serif'] },
+                    colors: {
+                        brand: { 50: '#ecfdf5', 500: '#10b981', 600: '#059669', 900: '#064e3b' },
+                        darkBg: '#0f172a',
+                        darkSurface: '#1e293b'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Glassmorphism & Animations */
+        .glass {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+        .dark .glass {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        /* Smooth Fade In */
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Ticker */
+        .ticker-wrap { width: 100%; overflow: hidden; white-space: nowrap; }
+        .ticker { display: inline-block; padding-left: 100%; animation: ticker 40s linear infinite; }
+        @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+
+        /* Loader */
+        .typing-dot { animation: typing 1.4s infinite ease-in-out both; }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-darkBg dark:text-slate-200 h-screen flex overflow-hidden transition-colors duration-300">
+
+    <!-- SIDEBAR -->
+    <aside class="w-20 lg:w-64 flex-shrink-0 bg-white dark:bg-darkSurface border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between transition-all duration-300 z-20">
+        <div>
+            <!-- Logo -->
+            <div class="h-16 flex items-center justify-center lg:justify-start lg:px-6 border-b border-slate-100 dark:border-slate-700">
+                <div class="w-8 h-8 bg-brand-500 rounded-lg flex items-center justify-center text-white mr-0 lg:mr-3 shadow-lg shadow-brand-500/30">
+                    <i class="fas fa-leaf"></i>
+                </div>
+                <span class="font-bold text-lg hidden lg:block tracking-tight">GreenTrack <span class="text-brand-500">PRO</span></span>
+            </div>
+
+            <!-- Menu -->
+            <nav class="mt-6 px-2 space-y-2">
+                <button onclick="switchView('dashboard')" id="nav-dashboard" class="w-full flex items-center p-3 rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-900/20 dark:text-brand-400 transition-all group">
+                    <i class="fas fa-chart-pie w-6 text-center"></i>
+                    <span class="ml-3 font-medium hidden lg:block">Yönetim Paneli</span>
+                </button>
+                <button onclick="switchView('crm')" id="nav-crm" class="w-full flex items-center p-3 rounded-xl text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-all group">
+                    <i class="fas fa-building w-6 text-center"></i>
+                    <span class="ml-3 font-medium hidden lg:block">Kurumsal CRM</span>
+                </button>
+                <button onclick="switchView('reports')" id="nav-reports" class="w-full flex items-center p-3 rounded-xl text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-all group">
+                    <i class="fas fa-file-invoice w-6 text-center"></i>
+                    <span class="ml-3 font-medium hidden lg:block">Raporlar & Analiz</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- User / Settings -->
+        <div class="p-4 border-t border-slate-100 dark:border-slate-700">
+            <button onclick="toggleSettings()" class="flex items-center gap-3 w-full p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <img src="https://ui-avatars.com/api/?name=Admin+User&background=10b981&color=fff" class="w-8 h-8 rounded-full">
+                <div class="text-left hidden lg:block">
+                    <p class="text-xs font-bold">Sistem Yöneticisi</p>
+                    <p class="text-[10px] text-slate-400">API Ayarları</p>
+                </div>
+                <i class="fas fa-cog ml-auto text-slate-400 hidden lg:block"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex flex-col relative overflow-hidden">
+        
+        <!-- TOP HEADER -->
+        <header class="h-16 glass z-10 flex items-center justify-between px-6 border-b border-slate-200 dark:border-slate-800">
+            <!-- Breadcrumb / Welcome -->
+            <div>
+                <h2 id="page-title" class="text-xl font-bold text-slate-800 dark:text-white">Genel Bakış</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 hidden md:block">Son güncelleme: <span id="last-updated">Şimdi</span></p>
+            </div>
+
+            <!-- Global Actions -->
+            <div class="flex items-center gap-4">
+                <!-- Theme Toggle -->
+                <button onclick="toggleTheme()" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-yellow-400 transition">
+                    <i class="fas fa-moon dark:hidden"></i>
+                    <i class="fas fa-sun hidden dark:block"></i>
+                </button>
+
+                <!-- AI Button -->
+                <button onclick="toggleAI()" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white px-4 py-2 rounded-full shadow-lg shadow-indigo-500/30 flex items-center gap-2 transition transform hover:scale-105">
+                    <i class="fas fa-sparkles animate-pulse"></i>
+                    <span class="hidden md:inline font-semibold">Gemini Assistant</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- SCROLLABLE AREA -->
+        <div id="content-area" class="flex-1 overflow-y-auto p-6 scroll-smooth">
+            
+            <!-- VIEW: DASHBOARD -->
+            <div id="view-dashboard" class="space-y-6 fade-in">
+                
+                <!-- Time Filters -->
+                <div class="flex justify-between items-center">
+                    <div class="bg-white dark:bg-slate-800 p-1 rounded-lg shadow-sm inline-flex border border-slate-200 dark:border-slate-700">
+                        <button onclick="filterData('day')" class="filter-btn px-4 py-1.5 rounded-md text-sm font-medium transition-all bg-brand-100 text-brand-700 dark:bg-brand-900 dark:text-brand-300 shadow-sm" data-range="day">24 Saat</button>
+                        <button onclick="filterData('week')" class="filter-btn px-4 py-1.5 rounded-md text-sm font-medium transition-all text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700" data-range="week">Bu Hafta</button>
+                        <button onclick="filterData('month')" class="filter-btn px-4 py-1.5 rounded-md text-sm font-medium transition-all text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700" data-range="month">Bu Ay</button>
+                    </div>
+                    <button onclick="switchView('crm')" class="text-sm text-brand-600 hover:underline flex items-center gap-1">
+                        <i class="fas fa-plus-circle"></i> Veri Girişi Yap
+                    </button>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+                    <!-- Total Waste -->
+                    <div class="glass p-5 rounded-2xl border-l-4 border-emerald-500 relative overflow-hidden group">
+                        <div class="absolute right-0 top-0 p-4 opacity-5 group-hover:opacity-10 transition"><i class="fas fa-recycle text-6xl"></i></div>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 font-medium">Toplam Toplanan Atık</p>
+                        <div class="flex items-end gap-2 my-2">
+                            <h3 class="text-3xl font-bold" id="kpi-waste">12,450</h3>
+                            <span class="text-sm mb-1">ton</span>
+                        </div>
+                        <div class="flex items-center text-xs font-medium text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20 px-2 py-1 rounded w-max">
+                            <i class="fas fa-arrow-up mr-1"></i> <span id="trend-waste">%12</span> artış
+                        </div>
+                    </div>
+
+                    <!-- Carbon Saved -->
+                    <div class="glass p-5 rounded-2xl border-l-4 border-blue-500 relative overflow-hidden group">
+                        <div class="absolute right-0 top-0 p-4 opacity-5 group-hover:opacity-10 transition"><i class="fas fa-cloud text-6xl"></i></div>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 font-medium">Karbon Tasarrufu (CO₂)</p>
+                        <div class="flex items-end gap-2 my-2">
+                            <h3 class="text-3xl font-bold" id="kpi-co2">840</h3>
+                            <span class="text-sm mb-1">ton</span>
+                        </div>
+                        <div class="flex items-center text-xs font-medium text-blue-600 bg-blue-50 dark:bg-blue-900/20 px-2 py-1 rounded w-max">
+                            <i class="fas fa-check mr-1"></i> Hedef: %105
+                        </div>
+                    </div>
+
+                    <!-- Active Partners -->
+                    <div class="glass p-5 rounded-2xl border-l-4 border-purple-500 relative overflow-hidden group">
+                        <div class="absolute right-0 top-0 p-4 opacity-5 group-hover:opacity-10 transition"><i class="fas fa-building text-6xl"></i></div>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 font-medium">Aktif Kurumsal Ortak</p>
+                        <div class="flex items-end gap-2 my-2">
+                            <h3 class="text-3xl font-bold" id="kpi-partners">42</h3>
+                            <span class="text-sm mb-1">kurum</span>
+                        </div>
+                        <div class="flex items-center text-xs font-medium text-purple-600 bg-purple-50 dark:bg-purple-900/20 px-2 py-1 rounded w-max">
+                            <i class="fas fa-plus mr-1"></i> 3 yeni bu ay
+                        </div>
+                    </div>
+
+                    <!-- AI Efficiency Score -->
+                    <div class="glass p-5 rounded-2xl border-l-4 border-amber-500 relative overflow-hidden group">
+                        <div class="absolute right-0 top-0 p-4 opacity-5 group-hover:opacity-10 transition"><i class="fas fa-bolt text-6xl"></i></div>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 font-medium">Operasyonel Verimlilik</p>
+                        <div class="flex items-end gap-2 my-2">
+                            <h3 class="text-3xl font-bold">94.2</h3>
+                            <span class="text-sm mb-1">/100</span>
+                        </div>
+                        <div class="flex items-center text-xs font-medium text-amber-600 bg-amber-50 dark:bg-amber-900/20 px-2 py-1 rounded w-max">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> Lojistik uyarısı
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ticker -->
+                <div class="w-full bg-slate-900 text-slate-300 text-sm py-2 rounded-lg overflow-hidden flex items-center">
+                    <span class="px-4 font-bold text-green-400 flex items-center gap-2 text-xs uppercase tracking-widest"><span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span> Canlı Akış</span>
+                    <div class="ticker-wrap mask-linear">
+                        <div class="ticker" id="live-ticker">
+                            <!-- JS ile dolacak -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Area -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Main Line Chart -->
+                    <div class="lg:col-span-2 glass p-6 rounded-2xl">
+                        <h3 class="text-lg font-bold mb-4">Dönemsel Geri Dönüşüm Trendi</h3>
+                        <div class="h-80 relative">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Distribution Doughnut -->
+                    <div class="glass p-6 rounded-2xl flex flex-col">
+                        <h3 class="text-lg font-bold mb-4">Atık Türü Dağılımı</h3>
+                        <div class="h-56 relative flex justify-center">
+                            <canvas id="wasteTypeChart"></canvas>
+                        </div>
+                        <div class="mt-4 space-y-2 text-sm" id="waste-legend">
+                            <!-- Legend JS ile dolacak -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Corporate Leaderboard -->
+                <div class="glass p-6 rounded-2xl">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold">Kurumsal Sürdürülebilirlik Liderleri</h3>
+                        <button onclick="switchView('crm')" class="text-xs text-brand-600 hover:underline">Tümünü Gör</button>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="corporateChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: CRM -->
+            <div id="view-crm" class="hidden space-y-6 fade-in">
+                <!-- CRM Controls -->
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div class="relative w-full md:w-96">
+                        <i class="fas fa-search absolute left-3 top-3 text-slate-400"></i>
+                        <input type="text" id="crm-search" onkeyup="renderCRMTable()" placeholder="Şirket, şehir veya sektör ara..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-brand-500 outline-none">
+                    </div>
+                    <button onclick="openModal('add-company-modal')" class="bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl shadow-lg shadow-brand-500/30 flex items-center gap-2 transition">
+                        <i class="fas fa-plus"></i> Yeni Veri Girişi
+                    </button>
+                </div>
+
+                <!-- Companies Table -->
+                <div class="glass rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 dark:bg-slate-800/50 text-xs uppercase tracking-wider text-slate-500">
+                                    <th class="p-4">Kurum Adı</th>
+                                    <th class="p-4">Lokasyon</th>
+                                    <th class="p-4 text-center">Toplanan (Ton)</th>
+                                    <th class="p-4 text-center">Karbon Skor</th>
+                                    <th class="p-4 text-center">Risk Durumu</th>
+                                    <th class="p-4 text-right">Aksiyon</th>
+                                </tr>
+                            </thead>
+                            <tbody id="crm-table-body" class="text-sm divide-y divide-slate-100 dark:divide-slate-700">
+                                <!-- JS ile dolacak -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- AI SIDEBAR (Gemini) -->
+    <div id="ai-panel" class="fixed right-0 top-0 h-full w-full md:w-[450px] bg-white dark:bg-darkSurface shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col border-l border-slate-200 dark:border-slate-700">
+        <!-- AI Header -->
+        <div class="p-4 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-sm">GreenTrack AI</h3>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400">Powered by Gemini</p>
+                </div>
+            </div>
+            <button onclick="toggleAI()" class="text-slate-400 hover:text-red-500"><i class="fas fa-times text-lg"></i></button>
+        </div>
+
+        <!-- AI Chat Area -->
+        <div id="ai-chat-area" class="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/50 dark:bg-darkBg/50">
+            <!-- Welcome Message -->
+            <div class="flex gap-3">
+                <div class="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900/50 flex-shrink-0 flex items-center justify-center text-indigo-600 text-xs"><i class="fas fa-robot"></i></div>
+                <div class="bg-white dark:bg-slate-800 p-3 rounded-2xl rounded-tl-none shadow-sm text-sm border border-slate-100 dark:border-slate-700">
+                    <p>Merhaba Yönetici! 👋</p>
+                    <p class="mt-2">Sistemdeki verileri analiz ettim. <strong>İstanbul Belediyesi</strong> plastik atıklarda %20 artış gösterdi. Ne hakkında rapor istersin?</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Input -->
+        <div class="p-4 border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-darkSurface">
+            <div class="relative">
+                <input type="text" id="ai-input" placeholder="Örn: Koç Holding karbon durumu nedir?" class="w-full bg-slate-100 dark:bg-slate-900 border-none rounded-xl py-3 pl-4 pr-12 text-sm focus:ring-2 focus:ring-indigo-500" onkeypress="handleAiEnter(event)">
+                <button onclick="sendAiMessage()" class="absolute right-2 top-2 w-8 h-8 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg flex items-center justify-center transition">
+                    <i class="fas fa-paper-plane text-xs"></i>
+                </button>
+            </div>
+            <p class="text-[10px] text-center text-slate-400 mt-2">API Key Ayarlar menüsünden girilebilir.</p>
+        </div>
+    </div>
+
+    <!-- SETTINGS MODAL (API Key) -->
+    <div id="settings-modal" class="fixed inset-0 z-[60] hidden bg-black/50 backdrop-blur-sm flex items-center justify-center">
+        <div class="bg-white dark:bg-darkSurface w-96 rounded-2xl p-6 shadow-2xl scale-95 opacity-0 transition-all duration-300" id="settings-content">
+            <h3 class="text-lg font-bold mb-4">Ayarlar</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold mb-1 text-slate-500">Google Gemini API Key</label>
+                    <input type="password" id="api-key-input" placeholder="AI Studio Key buraya..." class="w-full p-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+                    <p class="text-[10px] text-slate-400 mt-1">Anahtar girilmezse sistem "Simülasyon Modu"nda çalışır.</p>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end gap-2">
+                <button onclick="toggleSettings()" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-100 rounded-lg">İptal</button>
+                <button onclick="saveSettings()" class="px-4 py-2 text-sm bg-brand-600 text-white rounded-lg hover:bg-brand-700">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NEW ENTRY MODAL -->
+    <div id="add-company-modal" class="fixed inset-0 z-[60] hidden bg-black/50 backdrop-blur-sm flex items-center justify-center">
+        <div class="bg-white dark:bg-darkSurface w-full max-w-lg rounded-2xl p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-lg font-bold">Yeni Veri Girişi</h3>
+                <button onclick="closeModal('add-company-modal')" class="text-slate-400 hover:text-red-500"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <form id="new-entry-form" onsubmit="handleNewEntry(event)" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold mb-1 text-slate-500">Kurum Adı</label>
+                        <select id="entry-company" class="w-full p-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+                            <option>İstanbul Büyükşehir Bel.</option>
+                            <option>Koç Holding</option>
+                            <option>Sabancı Üniversitesi</option>
+                            <option>THY Teknik</option>
+                            <option>Yeni Şirket...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1 text-slate-500">Atık Türü</label>
+                        <select id="entry-type" class="w-full p-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+                            <option value="Plastik">Plastik</option>
+                            <option value="Cam">Cam</option>
+                            <option value="Kağıt">Kağıt</option>
+                            <option value="Metal">Metal</option>
+                            <option value="E-Atık">E-Atık</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1 text-slate-500">Miktar (kg)</label>
+                    <input type="number" id="entry-amount" required class="w-full p-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1 text-slate-500">Notlar</label>
+                    <textarea class="w-full p-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm" rows="2"></textarea>
+                </div>
+                <button type="submit" class="w-full py-3 bg-brand-600 text-white rounded-xl font-bold hover:bg-brand-700 shadow-lg shadow-brand-500/30 transition">Kaydı Oluştur</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- DATA STORE (Mock Database) ---
+        const db = {
+            companies: [
+                { id: 1, name: "İstanbul Büyükşehir Bel.", location: "İstanbul", waste: 4520, co2: 1200, risk: "Düşük", sector: "Kamu" },
+                { id: 2, name: "Koç Holding", location: "İstanbul", waste: 3100, co2: 980, risk: "Düşük", sector: "Holding" },
+                { id: 3, name: "THY Teknik", location: "İstanbul", waste: 1850, co2: 450, risk: "Orta", sector: "Havacılık" },
+                { id: 4, name: "ODTÜ Kampüs", location: "Ankara", waste: 890, co2: 210, risk: "Düşük", sector: "Eğitim" },
+                { id: 5, name: "Vestel Manisa", location: "Manisa", waste: 2400, co2: 780, risk: "Yüksek", sector: "Sanayi" },
+                { id: 6, name: "Trendyol Lojistik", location: "Kocaeli", waste: 3200, co2: 850, risk: "Orta", sector: "Lojistik" },
+                { id: 7, name: "Acıbadem Grubu", location: "İstanbul", waste: 650, co2: 120, risk: "Düşük", sector: "Sağlık" }
+            ],
+            ticker: [
+                "♻️ İBB Şişli Tesisi'nden 1.2 ton veri girişi yapıldı.",
+                "📉 Koç Holding Karbon ayak izini %5 azalttı.",
+                "🚨 Vestel Manisa tesisinde metal atık deposu %90 dolulukta.",
+                "✅ Sabancı Holding 'Sıfır Atık' belgesi aldı.",
+                "🚚 34-VR-12 plakalı araç Kadıköy rotasına çıktı."
+            ],
+            charts: {
+                day: { labels: ["08:00", "10:00", "12:00", "14:00", "16:00", "18:00"], data: [120, 340, 560, 480, 600, 750] },
+                week: { labels: ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"], data: [1200, 1900, 1500, 2100, 1800, 900, 1100] },
+                month: { labels: ["Hafta 1", "Hafta 2", "Hafta 3", "Hafta 4"], data: [4500, 5200, 4800, 6100] }
+            },
+            apiKey: localStorage.getItem('gemini_key') || ""
+        };
+
+        // --- GLOBAL VARIABLES ---
+        let trendChartInstance = null;
+        let corporateChartInstance = null;
+        let wasteTypeChartInstance = null;
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCRMTable();
+            initCharts();
+            renderTicker();
+            updateDashboardNumbers();
+            
+            // Set default view
+            document.getElementById('api-key-input').value = db.apiKey;
+        });
+
+        // --- NAVIGATION & UI ---
+        function switchView(viewId) {
+            // Hide all views
+            document.getElementById('view-dashboard').classList.add('hidden');
+            document.getElementById('view-crm').classList.add('hidden');
+            
+            // Reset Nav Styles
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.classList.remove('bg-brand-50', 'text-brand-600', 'dark:bg-brand-900/20', 'dark:text-brand-400');
+                btn.classList.add('text-slate-500', 'hover:bg-slate-100', 'dark:text-slate-400');
+            });
+
+            // Show selected view
+            const activeBtn = document.getElementById(`nav-${viewId}`);
+            if(activeBtn) {
+                activeBtn.classList.add('bg-brand-50', 'text-brand-600', 'dark:bg-brand-900/20', 'dark:text-brand-400');
+                activeBtn.classList.remove('text-slate-500', 'hover:bg-slate-100');
+            }
+
+            if (viewId === 'dashboard') {
+                document.getElementById('view-dashboard').classList.remove('hidden');
+                document.getElementById('page-title').innerText = "Yönetim Paneli";
+            } else if (viewId === 'crm') {
+                document.getElementById('view-crm').classList.remove('hidden');
+                document.getElementById('page-title').innerText = "Kurumsal Veri Merkezi";
+            } else {
+                alert("Rapor modülü yapım aşamasında.");
+            }
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            // Chart.js renklerini güncellemek için grafikleri yeniden çizmek gerekir (basitlik için atlıyoruz, CSS hallediyor çoğunu)
+        }
+
+        function toggleSettings() {
+            const modal = document.getElementById('settings-modal');
+            const content = document.getElementById('settings-content');
+            if(modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                setTimeout(() => { content.classList.remove('scale-95', 'opacity-0'); }, 10);
+            } else {
+                content.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => { modal.classList.add('hidden'); }, 300);
+            }
+        }
+
+        function saveSettings() {
+            const key = document.getElementById('api-key-input').value;
+            db.apiKey = key;
+            localStorage.setItem('gemini_key', key);
+            toggleSettings();
+            alert("API Anahtarı kaydedildi.");
+        }
+
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        // --- DASHBOARD LOGIC ---
+        function filterData(range) {
+            // Update Buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-100', 'text-brand-700', 'dark:bg-brand-900', 'dark:text-brand-300');
+                btn.classList.add('text-slate-500');
+                if(btn.dataset.range === range) {
+                    btn.classList.add('bg-brand-100', 'text-brand-700', 'dark:bg-brand-900', 'dark:text-brand-300');
+                    btn.classList.remove('text-slate-500');
+                }
+            });
+
+            // Update Chart Data
+            const newData = db.charts[range];
+            trendChartInstance.data.labels = newData.labels;
+            trendChartInstance.data.datasets[0].data = newData.data;
+            trendChartInstance.update();
+
+            // Simulate KPI changes for "Real Feel"
+            const factor = range === 'day' ? 0.1 : (range === 'week' ? 1 : 4);
+            document.getElementById('kpi-waste').innerText = (12450 * factor).toLocaleString();
+            document.getElementById('kpi-co2').innerText = Math.floor(840 * factor).toString();
+        }
+
+        function renderTicker() {
+            const tickerEl = document.getElementById('live-ticker');
+            tickerEl.innerHTML = db.ticker.map(item => `<span class="mx-8">${item}</span>`).join('');
+        }
+
+        function updateDashboardNumbers() {
+            // Randomly increase total waste every few seconds
+            setInterval(() => {
+                const el = document.getElementById('kpi-waste');
+                let val = parseInt(el.innerText.replace(/,/g, ''));
+                if(Math.random() > 0.6) {
+                    val += Math.floor(Math.random() * 5);
+                    el.innerText = val.toLocaleString();
+                }
+            }, 3000);
+        }
+
+        // --- CHARTS ---
+        function initCharts() {
+            // 1. Trend Chart (Line)
+            const ctx1 = document.getElementById('trendChart').getContext('2d');
+            const gradient = ctx1.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, 'rgba(16, 185, 129, 0.4)');
+            gradient.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+
+            trendChartInstance = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: db.charts.week.labels,
+                    datasets: [{
+                        label: 'Geri Dönüşüm (kg)',
+                        data: db.charts.week.data,
+                        borderColor: '#10b981',
+                        backgroundColor: gradient,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { borderDash: [5, 5], color: 'rgba(200,200,200,0.1)' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // 2. Waste Type (Doughnut)
+            const ctx2 = document.getElementById('wasteTypeChart').getContext('2d');
+            wasteTypeChartInstance = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Plastik', 'Kağıt', 'Cam', 'Metal', 'E-Atık'],
+                    datasets: [{
+                        data: [40, 25, 15, 15, 5],
+                        backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#6366f1', '#ef4444'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: { legend: { position: 'right' } }
+                }
+            });
+
+            // 3. Corporate Leaderboard (Bar)
+            const ctx3 = document.getElementById('corporateChart').getContext('2d');
+            corporateChartInstance = new Chart(ctx3, {
+                type: 'bar',
+                data: {
+                    labels: db.companies.slice(0, 5).map(c => c.name.split(' ')[0]), // Sadece ilk kelime
+                    datasets: [{
+                        label: 'Toplam Atık (Ton)',
+                        data: db.companies.slice(0, 5).map(c => c.waste),
+                        backgroundColor: '#8b5cf6',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, grid: { display: false } },
+                        x: { grid: { display: false } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        // --- CRM LOGIC ---
+        function renderCRMTable() {
+            const tbody = document.getElementById('crm-table-body');
+            const search = document.getElementById('crm-search').value.toLowerCase();
+            
+            tbody.innerHTML = '';
+            
+            db.companies.forEach(company => {
+                if(company.name.toLowerCase().includes(search) || company.location.toLowerCase().includes(search)) {
+                    const row = `
+                        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition cursor-pointer group">
+                            <td class="p-4 flex items-center gap-3">
+                                <div class="w-8 h-8 rounded bg-brand-100 text-brand-600 flex items-center justify-center font-bold text-xs">
+                                    ${company.name.charAt(0)}
+                                </div>
+                                <div>
+                                    <div class="font-bold text-slate-700 dark:text-slate-200">${company.name}</div>
+                                    <div class="text-[10px] text-slate-400">${company.sector}</div>
+                                </div>
+                            </td>
+                            <td class="p-4 text-slate-500">${company.location}</td>
+                            <td class="p-4 text-center font-mono font-bold">${company.waste}</td>
+                            <td class="p-4 text-center">
+                                <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 mt-1">
+                                    <div class="bg-blue-500 h-1.5 rounded-full" style="width: ${(company.co2 / 2000)*100}%"></div>
+                                </div>
+                                <span class="text-[10px] text-slate-400">${company.co2} ton</span>
+                            </td>
+                            <td class="p-4 text-center">
+                                <span class="px-2 py-1 rounded text-xs font-bold ${
+                                    company.risk === 'Yüksek' ? 'bg-red-100 text-red-600' : 
+                                    (company.risk === 'Orta' ? 'bg-amber-100 text-amber-600' : 'bg-green-100 text-green-600')
+                                }">${company.risk}</span>
+                            </td>
+                            <td class="p-4 text-right">
+                                <button class="text-slate-400 hover:text-brand-600 px-2"><i class="fas fa-edit"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                    tbody.innerHTML += row;
+                }
+            });
+        }
+
+        function handleNewEntry(e) {
+            e.preventDefault();
+            const companyName = document.getElementById('entry-company').value;
+            const amount = document.getElementById('entry-amount').value;
+            
+            // Update CRM Data
+            const company = db.companies.find(c => c.name === companyName) || db.companies[0];
+            company.waste += parseInt(amount);
+            company.co2 += Math.floor(parseInt(amount) * 0.4); // Mock CO2 calculation
+
+            // Add Ticker
+            db.ticker.unshift(`🆕 ${companyName} tarafından ${amount}kg atık girişi yapıldı.`);
+            renderTicker();
+            
+            // Refresh Tables/Charts
+            renderCRMTable();
+            closeModal('add-company-modal');
+            
+            // Show Notification
+            alert(`${companyName} için ${amount}kg veri başarıyla eklendi!`);
+            
+            // Switch to Dashboard to see effect
+            switchView('dashboard');
+        }
+
+        // --- AI LOGIC (GEMINI & SIMULATION) ---
+        function toggleAI() {
+            const panel = document.getElementById('ai-panel');
+            if(panel.classList.contains('translate-x-full')) {
+                panel.classList.remove('translate-x-full');
+            } else {
+                panel.classList.add('translate-x-full');
+            }
+        }
+
+        function handleAiEnter(e) {
+            if(e.key === 'Enter') sendAiMessage();
+        }
+
+        async function sendAiMessage() {
+            const input = document.getElementById('ai-input');
+            const chatArea = document.getElementById('ai-chat-area');
+            const message = input.value.trim();
+            
+            if(!message) return;
+
+            // 1. User Message
+            chatArea.innerHTML += `
+                <div class="flex gap-3 justify-end fade-in">
+                    <div class="bg-indigo-600 text-white p-3 rounded-2xl rounded-tr-none shadow-md text-sm max-w-[80%]">
+                        ${message}
+                    </div>
+                </div>
+            `;
+            input.value = '';
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+            // 2. Loading Indicator
+            const loaderId = 'loader-' + Date.now();
+            chatArea.innerHTML += `
+                <div id="${loaderId}" class="flex gap-3 fade-in">
+                    <div class="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center text-indigo-600 text-xs"><i class="fas fa-robot"></i></div>
+                    <div class="bg-white dark:bg-slate-800 p-3 rounded-2xl rounded-tl-none shadow-sm text-sm border border-slate-100 dark:border-slate-700 flex gap-1 items-center">
+                        <div class="w-2 h-2 bg-slate-400 rounded-full typing-dot"></div>
+                        <div class="w-2 h-2 bg-slate-400 rounded-full typing-dot"></div>
+                        <div class="w-2 h-2 bg-slate-400 rounded-full typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+            // 3. Process Response (Gemini or Mock)
+            let responseText = "";
+            
+            if (db.apiKey && db.apiKey.length > 10) {
+                // REAL API CALL
+                try {
+                    const context = `
+                        Sen GreenTrack adında bir atık yönetim sisteminin AI asistanısın. 
+                        Şu anki veriler: 
+                        - Toplam Atık: ${document.getElementById('kpi-waste').innerText} ton.
+                        - Karbon Tasarrufu: ${document.getElementById('kpi-co2').innerText} ton.
+                        - Şirketler: ${JSON.stringify(db.companies.map(c => ({name: c.name, waste: c.waste})))}.
+                        Kullanıcı sorusu: "${message}"
+                        Kısa, profesyonel ve markdown formatında cevap ver.
+                    `;
+                    
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${db.apiKey}`;
+                    const fetchResponse = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: context }] }] })
+                    });
+                    const data = await fetchResponse.json();
+                    responseText = data.candidates[0].content.parts[0].text;
+                } catch (err) {
+                    responseText = "⚠️ API Hatası: Anahtar geçersiz veya kota dolu. Simülasyon moduna geçiliyor.";
+                }
+            } 
+            
+            if (!responseText || responseText.includes("API Hatası")) {
+                // SIMULATION MODE (Smart Keyword Matching)
+                await new Promise(r => setTimeout(r, 1500)); // Fake delay
+                
+                const lowerMsg = message.toLowerCase();
+                if(lowerMsg.includes('koç') || lowerMsg.includes('koc')) {
+                    const company = db.companies.find(c => c.name.includes('Koç'));
+                    responseText = `**Koç Holding** verileri şöyledir:\n\n*   Toplam Atık: **${company.waste} ton**\n*   Karbon Tasarrufu: **${company.co2} ton**\n*   Risk Durumu: ${company.risk}`;
+                } else if(lowerMsg.includes('belediye') || lowerMsg.includes('ibb')) {
+                    responseText = "İstanbul BB şu anda **4520 ton** atık ile sistem lideridir. Özellikle plastik geri dönüşümünde büyük başarı sağladılar.";
+                } else if(lowerMsg.includes('risk')) {
+                    const risky = db.companies.filter(c => c.risk === 'Yüksek').map(c => c.name).join(', ');
+                    responseText = `⚠️ **Dikkat:** Şu tesislerde risk seviyesi yüksek: ${risky}. Acil denetim önerilir.`;
+                } else {
+                    responseText = "Bu konuda detaylı analiz yapıyorum. Genel olarak geri dönüşüm oranlarında bu hafta **%12 artış** var. Spesifik bir kurum sormak ister misiniz?";
+                }
+            }
+
+            // 4. Render Response
+            document.getElementById(loaderId).remove();
+            chatArea.innerHTML += `
+                <div class="flex gap-3 fade-in">
+                    <div class="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900/50 flex-shrink-0 flex items-center justify-center text-indigo-600 text-xs"><i class="fas fa-robot"></i></div>
+                    <div class="bg-white dark:bg-slate-800 p-3 rounded-2xl rounded-tl-none shadow-sm text-sm border border-slate-100 dark:border-slate-700 prose prose-sm dark:prose-invert">
+                        ${marked.parse(responseText)}
+                    </div>
+                </div>
+            `;
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+    </script>
+</body>
+</html>

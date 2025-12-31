@@ -1,0 +1,39 @@
+═══════════════════════════════════════════════════════════════
+  ✅ BACKEND BAŞLATMA - DOĞRU KOMUTLAR
+═══════════════════════════════════════════════════════════════
+
+📍 DURUM 1: BACKEND KLASÖRÜNDEYSENİZ (backend/)
+───────────────────────────────────────────────────────────────
+  → python run.py
+  → python3 run.py
+
+  ✅ DOĞRU: python run.py
+
+
+📍 DURUM 2: ANA KLASÖRDEYSENİZ (Greentrack final/)
+───────────────────────────────────────────────────────────────
+  → python run_backend.py
+  → python3 run_backend.py
+
+  ✅ DOĞRU: python run_backend.py
+
+
+═══════════════════════════════════════════════════════════════
+  🎯 ŞU ANDA BACKEND KLASÖRÜNDESİNİZ!
+═══════════════════════════════════════════════════════════════
+
+  Terminal'de şunu yazın:
+  
+  python run.py
+
+  VEYA
+
+  python3 run.py
+
+═══════════════════════════════════════════════════════════════
+
+
+
+
+
+
